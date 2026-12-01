@@ -15,7 +15,8 @@ export default function Confirmacao({
   cancelar,
   operando = false,
   confirmarTexto = "Confirmar",
-  operandoTexto = "Excluindo...",
+  operandoTexto = "Confirmando...",
+  confirmarCor = "error",
 }) {
   return (
     <Dialog open={aberto} onClose={operando ? undefined : cancelar} fullWidth maxWidth="xs">
@@ -27,7 +28,7 @@ export default function Confirmacao({
         <Button onClick={cancelar} disabled={operando}>
           Cancelar
         </Button>
-        <Button color="error" variant="contained" onClick={confirmar} disabled={operando}>
+        <Button color={confirmarCor} variant="contained" onClick={confirmar} disabled={operando}>
           {operando ? operandoTexto : confirmarTexto}
         </Button>
       </DialogActions>

@@ -8,7 +8,6 @@ import {
   DialogTitle,
   IconButton,
   MenuItem,
-  Paper,
   Stack,
   TextField,
   Typography,
@@ -18,11 +17,19 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ReplayIcon from "@mui/icons-material/Replay";
 import SearchIcon from "@mui/icons-material/Search";
-import { api } from "../servicos/api";
-import { formatarCpf } from "../utils/formatadores";
-import Confirmacao from "../componentes/Confirmacao";
-import { Carregando, Mensagem } from "../componentes/Feedback";
-import BaseTable from "../componentes/BaseTable";
+import { api } from "../../servicos/api";
+import { formatarCpf } from "../../utils/formatadores";
+import Confirmacao from "../../componentes/Confirmacao";
+import { Carregando, Mensagem } from "../../componentes/Feedback";
+import BaseTable from "../../componentes/BaseTable";
+import {
+  CabecalhoPagina,
+  CartaoVazio,
+  DescricaoPagina,
+  PaginaConteudo,
+  TituloPagina,
+} from "../../componentes/EstilosPagina";
+import { CampoPesquisa } from "./estilos";
 
 const vazio = { nome: "", cpf: "", email: "", telefone: "", ativo: true };
 
@@ -30,6 +37,7 @@ export default function Doadores() {
   const [doadores, setDoadores] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [erroDialogo, setErroDialogo] = useState("");
   const [sucesso, setSucesso] = useState("");
   const [pesquisa, setPesquisa] = useState("");
   const [dialogo, setDialogo] = useState(false);
@@ -38,6 +46,7 @@ export default function Doadores() {
   const [erros, setErros] = useState({});
   const [operando, setOperando] = useState(false);
   const [excluir, setExcluir] = useState(null);
+  const [confirmarEdicao, setConfirmarEdicao] = useState(false);
 
   async function carregar() {
     setCarregando(true);
@@ -139,6 +148,7 @@ export default function Doadores() {
     setEditando(null);
     setFormulario(vazio);
     setErros({});
+    setErroDialogo("");
     setDialogo(true);
   }
   function abrirEdicao(doador) {
@@ -151,6 +161,7 @@ export default function Doadores() {
       ativo: Boolean(doador.ativo),
     });
     setErros({});
+    setErroDialogo("");
     setDialogo(true);
   }
 
@@ -170,9 +181,19 @@ export default function Doadores() {
   async function salvar(event) {
     event.preventDefault();
     if (!validar()) return;
+    if (editando) {
+      setConfirmarEdicao(true);
+      return;
+    }
+
+    await persistir();
+  }
+
+  async function persistir() {
     setOperando(true);
     setErro("");
     setSucesso("");
+    setErroDialogo("");
     const dados = {
       nome: formulario.nome.trim(),
       cpf: formulario.cpf.replace(/\D/g, ""),
@@ -185,9 +206,12 @@ export default function Doadores() {
       else await api.criarDoador(dados);
       setSucesso(editando ? "Doador atualizado com sucesso." : "Doador cadastrado com sucesso.");
       setDialogo(false);
+      setConfirmarEdicao(false);
       await carregar();
     } catch (error) {
       setErro(error.message);
+      setErroDialogo(error.message);
+      setConfirmarEdicao(false);
     } finally {
       setOperando(false);
     }
@@ -225,26 +249,19 @@ export default function Doadores() {
   }
 
   return (
-    <Box>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}
-        mb={3}
-        spacing={2}
-      >
+    <PaginaConteudo>
+      <CabecalhoPagina direction={{ xs: "column", sm: "row" }} spacing={2}>
         <Box>
-          <Typography variant="h4" fontWeight={700}>
-            Doadores
-          </Typography>
-          <Typography color="text.secondary">Cadastre e gerencie os doadores.</Typography>
+          <TituloPagina>Doadores</TituloPagina>
+          <DescricaoPagina>Cadastre e gerencie os doadores.</DescricaoPagina>
         </Box>
         <Button variant="contained" startIcon={<AddIcon />} onClick={abrirNovo}>
           Novo doador
         </Button>
-      </Stack>
+      </CabecalhoPagina>
       <Mensagem tipo="success" texto={sucesso} />
       <Mensagem tipo="error" texto={erro} />
-      <TextField
+      <CampoPesquisa
         fullWidth
         placeholder="Pesquisar por nome ou CPF"
         value={pesquisa}
@@ -252,14 +269,13 @@ export default function Doadores() {
         slotProps={{
           input: { startAdornment: <SearchIcon sx={{ mr: 1, color: "text.secondary" }} /> },
         }}
-        sx={{ mb: 2, bgcolor: "white" }}
       />
       {carregando ? (
         <Carregando texto="Carregando doadores..." />
       ) : filtrados.length === 0 ? (
-        <Paper sx={{ p: 4, textAlign: "center" }}>
+        <CartaoVazio>
           <Typography color="text.secondary">Nenhum doador encontrado.</Typography>
-        </Paper>
+        </CartaoVazio>
       ) : (
         <BaseTable rows={filtrados} getRowId={(doador) => doador.id_doador} columns={colunas} />
       )}
@@ -274,6 +290,7 @@ export default function Doadores() {
           <DialogTitle>{editando ? "Editar doador" : "Novo doador"}</DialogTitle>
           <DialogContent>
             <Stack spacing={2} sx={{ pt: 1 }}>
+              <Mensagem tipo="error" texto={erroDialogo} />
               <TextField
                 label="Nome"
                 value={formulario.nome}
@@ -334,13 +351,26 @@ export default function Doadores() {
         </form>
       </Dialog>
       <Confirmacao
+        aberto={confirmarEdicao}
+        titulo="Confirmar alteração"
+        texto="Deseja realmente salvar as alterações deste doador?"
+        confirmar={persistir}
+        cancelar={() => setConfirmarEdicao(false)}
+        operando={operando}
+        confirmarTexto="Salvar alterações"
+        operandoTexto="Salvando..."
+        confirmarCor="primary"
+      />
+      <Confirmacao
         aberto={Boolean(excluir)}
         titulo="Inativar doador"
         texto={`Deseja inativar ${excluir?.nome || "este doador"}?`}
         confirmar={confirmarExclusao}
         cancelar={() => setExcluir(null)}
         operando={operando}
+        confirmarTexto="Inativar"
+        operandoTexto="Inativando..."
       />
-    </Box>
+    </PaginaConteudo>
   );
 }

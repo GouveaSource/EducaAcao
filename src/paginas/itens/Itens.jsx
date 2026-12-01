@@ -9,7 +9,6 @@ import {
   DialogTitle,
   IconButton,
   MenuItem,
-  Paper,
   Stack,
   TextField,
   Typography,
@@ -18,10 +17,18 @@ import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import BlockIcon from "@mui/icons-material/Block";
 import ReplayIcon from "@mui/icons-material/Replay";
-import { api } from "../servicos/api";
-import Confirmacao from "../componentes/Confirmacao";
-import { Carregando, Mensagem } from "../componentes/Feedback";
-import BaseTable from "../componentes/BaseTable";
+import { api } from "../../servicos/api";
+import Confirmacao from "../../componentes/Confirmacao";
+import { Carregando, Mensagem } from "../../componentes/Feedback";
+import BaseTable from "../../componentes/BaseTable";
+import {
+  CabecalhoPagina,
+  CartaoVazio,
+  DescricaoPagina,
+  PaginaConteudo,
+  TituloPagina,
+} from "../../componentes/EstilosPagina";
+import { FormularioItem } from "./estilos";
 
 export default function Itens() {
   const [itens, setItens] = useState([]);
@@ -37,6 +44,7 @@ export default function Itens() {
   const [erros, setErros] = useState({});
   const [erroDialogo, setErroDialogo] = useState("");
   const [itemInativar, setItemInativar] = useState(null);
+  const [confirmarEdicao, setConfirmarEdicao] = useState(false);
 
   async function carregar() {
     setCarregando(true);
@@ -137,7 +145,7 @@ export default function Itens() {
     setAberto(true);
   }
 
-  async function salvar(event) {
+  function salvar(event) {
     event.preventDefault();
     const novosErros = {};
     if (!nome.trim()) novosErros.nome = "Informe o nome do item.";
@@ -146,6 +154,14 @@ export default function Itens() {
     setErros(novosErros);
     if (Object.keys(novosErros).length) return;
 
+    if (itemEditado) {
+      setConfirmarEdicao(true);
+      return;
+    }
+    return persistir();
+  }
+
+  async function persistir() {
     setOperando(true);
     setErro("");
     setSucesso("");
@@ -160,10 +176,12 @@ export default function Itens() {
         setSucesso("Item cadastrado com sucesso.");
       }
       setAberto(false);
+      setConfirmarEdicao(false);
       await carregar();
     } catch (error) {
       setErro(error.message);
       setErroDialogo(error.message);
+      setConfirmarEdicao(false);
     } finally {
       setOperando(false);
     }
@@ -202,20 +220,11 @@ export default function Itens() {
   }
 
   return (
-    <Box>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}
-        spacing={2}
-        mb={3}
-      >
+    <PaginaConteudo>
+      <CabecalhoPagina direction={{ xs: "column", sm: "row" }} spacing={2}>
         <Box>
-          <Typography variant="h4" fontWeight={700}>
-            Itens
-          </Typography>
-          <Typography color="text.secondary">
-            Cadastre itens e associe-os a uma categoria.
-          </Typography>
+          <TituloPagina>Itens</TituloPagina>
+          <DescricaoPagina>Cadastre itens e associe-os a uma categoria.</DescricaoPagina>
         </Box>
         <Button
           variant="contained"
@@ -225,7 +234,7 @@ export default function Itens() {
         >
           Novo item
         </Button>
-      </Stack>
+      </CabecalhoPagina>
       <Mensagem tipo="success" texto={sucesso} />
       <Mensagem tipo="error" texto={erro} />
       <Mensagem
@@ -241,9 +250,9 @@ export default function Itens() {
       {carregando ? (
         <Carregando texto="Carregando itens..." />
       ) : itens.length === 0 ? (
-        <Paper variant="outlined" sx={{ p: 4, textAlign: "center" }}>
+        <CartaoVazio>
           <Typography color="text.secondary">Nenhum item cadastrado.</Typography>
-        </Paper>
+        </CartaoVazio>
       ) : (
         <BaseTable rows={itens} getRowId={(item) => item.id_item} columns={colunas} />
       )}
@@ -254,7 +263,7 @@ export default function Itens() {
         fullWidth
         maxWidth="sm"
       >
-        <Box component="form" onSubmit={salvar}>
+        <FormularioItem component="form" onSubmit={salvar}>
           <DialogTitle>{itemEditado ? "Editar item" : "Novo item"}</DialogTitle>
           <DialogContent>
             <Mensagem tipo="error" texto={erroDialogo} />
@@ -305,8 +314,19 @@ export default function Itens() {
               {operando ? "Salvando..." : "Salvar"}
             </Button>
           </DialogActions>
-        </Box>
+        </FormularioItem>
       </Dialog>
+      <Confirmacao
+        aberto={confirmarEdicao}
+        titulo="Confirmar alteração"
+        texto="Deseja realmente salvar as alterações deste item?"
+        confirmar={persistir}
+        cancelar={() => setConfirmarEdicao(false)}
+        operando={operando}
+        confirmarTexto="Salvar alterações"
+        operandoTexto="Salvando..."
+        confirmarCor="primary"
+      />
       <Confirmacao
         aberto={Boolean(itemInativar)}
         titulo="Inativar item"
@@ -317,6 +337,6 @@ export default function Itens() {
         confirmarTexto="Inativar"
         operandoTexto="Inativando..."
       />
-    </Box>
+    </PaginaConteudo>
   );
 }

@@ -1,31 +1,39 @@
-import {
-  AppBar,
-  Box,
-  Button,
-  Drawer,
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Toolbar,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import { ListItemIcon, ListItemText, Typography, useMediaQuery, useTheme } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import PeopleIcon from "@mui/icons-material/People";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import CategoryIcon from "@mui/icons-material/Category";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
+import ManageAccountsIcon from "@mui/icons-material/ManageAccounts";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import LogoutIcon from "@mui/icons-material/Logout";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { api } from "../servicos/api";
+import {
+  AreaConteudo,
+  BarraMobile,
+  BotaoMenuMobile,
+  BotaoSairPainel,
+  ConteudoApp,
+  EstadoServico,
+  EstruturaApp,
+  IdentificacaoPainel,
+  LinkNavegacao,
+  ListaNavegacao,
+  MarcaPainel,
+  PainelNavegacao,
+  RodapeNavegacao,
+  UsuarioPainel,
+} from "./LayoutEstilos";
 
 const navegacao = [
+  { texto: "Dashboard", caminho: "/dashboard", icone: <DashboardIcon /> },
+  { texto: "Nova Doação", caminho: "/doacoes/nova", icone: <VolunteerActivismIcon /> },
   { texto: "Doadores", caminho: "/doadores", icone: <PeopleIcon /> },
-  { texto: "Registrar doação", caminho: "/doacoes/nova", icone: <VolunteerActivismIcon /> },
+  { texto: "Usuários", caminho: "/usuarios", icone: <ManageAccountsIcon /> },
   { texto: "Doações", caminho: "/doacoes", icone: <ListAltIcon /> },
   { texto: "Categorias", caminho: "/categorias", icone: <CategoryIcon /> },
   { texto: "Itens", caminho: "/itens", icone: <Inventory2Icon /> },
@@ -39,10 +47,14 @@ export default function Layout() {
   const localizacao = useLocation();
   const navigate = useNavigate();
   const usuario = api.obterUsuario();
+  const navegacaoDisponivel = navegacao.filter(
+    (item) => item.caminho !== "/usuarios" || usuario?.perfil === "coordenador",
+  );
 
   useEffect(() => {
     setMenuAberto(false);
   }, [localizacao.pathname]);
+
   useEffect(() => {
     api
       .verificarSaude()
@@ -55,102 +67,100 @@ export default function Layout() {
     navigate("/login", { replace: true });
   }
 
+  function estaSelecionado(caminho) {
+    if (caminho === "/doacoes/nova") {
+      return (
+        localizacao.pathname === caminho || /^\/doacoes\/\d+\/editar$/.test(localizacao.pathname)
+      );
+    }
+
+    return localizacao.pathname === caminho;
+  }
+
   const menu = (
-    <List sx={{ px: 1, pt: 1 }}>
-      {navegacao.map((item) => (
-        <ListItemButton
-          key={item.caminho}
-          component={NavLink}
-          to={item.caminho}
+    <>
+      <MarcaPainel>
+        <IdentificacaoPainel>
+          <FavoriteBorderIcon fontSize="small" />
+          <span>PAINEL</span>
+        </IdentificacaoPainel>
+        <Typography
+          component="div"
           sx={{
-            borderRadius: 2,
-            mb: 0.5,
-            "&.active": {
-              bgcolor: "primary.main",
-              color: "white",
-              "& .MuiListItemIcon-root": { color: "white" },
-            },
+            paddingLeft: 0.5,
+            color: "background.paper",
+            fontFamily: "brand",
+            fontSize: 16,
+            fontWeight: 600,
+            lineHeight: 1.05,
           }}
         >
-          <ListItemIcon sx={{ minWidth: 42 }}>{item.icone}</ListItemIcon>
-          <ListItemText primary={item.texto} />
-        </ListItemButton>
-      ))}
-    </List>
+          EducaAção
+          <br />
+          Solidária
+        </Typography>
+      </MarcaPainel>
+
+      <ListaNavegacao component="nav" aria-label="Navegação principal">
+        {navegacaoDisponivel.map((item) => (
+          <LinkNavegacao
+            key={item.caminho}
+            component={NavLink}
+            to={item.caminho}
+            selected={estaSelecionado(item.caminho)}
+          >
+            <ListItemIcon>{item.icone}</ListItemIcon>
+            <ListItemText primary={item.texto} />
+          </LinkNavegacao>
+        ))}
+      </ListaNavegacao>
+
+      <RodapeNavegacao>
+        <UsuarioPainel>
+          <Typography className="nome-usuario" component="p">
+            {usuario?.nome || "Usuário"}
+          </Typography>
+          <Typography className="funcao-usuario" component="p">
+            EducaAção Solidária
+          </Typography>
+          <EstadoServico>
+            API: {saude?.status === "ok" ? "conectada" : "fora do ar"} · Banco:{" "}
+            {saude?.database === "connected" ? "conectado" : "indisponível"}
+          </EstadoServico>
+        </UsuarioPainel>
+        <BotaoSairPainel onClick={sair} aria-label="Sair do sistema">
+          <ListItemIcon>
+            <LogoutIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Sair" />
+        </BotaoSairPainel>
+      </RodapeNavegacao>
+    </>
   );
 
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
-      <AppBar
-        position="sticky"
-        color="inherit"
-        elevation={0}
-        sx={{ borderBottom: 1, borderColor: "divider" }}
+    <EstruturaApp>
+      <PainelNavegacao
+        variant={pequeno ? "temporary" : "permanent"}
+        open={!pequeno || menuAberto}
+        onClose={() => setMenuAberto(false)}
+        ModalProps={{ keepMounted: true }}
       >
-        <Toolbar>
-          {pequeno && (
-            <IconButton
-              aria-label="Abrir menu"
-              onClick={() => setMenuAberto(true)}
-              edge="start"
-              sx={{ mr: 1 }}
-            >
-              <MenuIcon />
-            </IconButton>
-          )}
-          <Typography variant="h6" sx={{ flexGrow: 1, color: "primary.main", fontWeight: 800 }}>
-            EducaAcao
-          </Typography>
-          {!pequeno &&
-            navegacao.map((item) => (
-              <Button
-                key={item.caminho}
-                component={NavLink}
-                to={item.caminho}
-                startIcon={item.icone}
-                sx={{
-                  mx: 0.5,
-                  color: "text.secondary",
-                  "&.active": { color: "primary.main", bgcolor: "primary.50" },
-                }}
-              >
-                {item.texto}
-              </Button>
-            ))}
-          {usuario && (
-            <Typography variant="body2" sx={{ ml: 1, mr: 1 }} noWrap>
-              {usuario.nome}
-            </Typography>
-          )}
-          <Button color="inherit" onClick={sair}>
-            Sair
-          </Button>
-        </Toolbar>
-      </AppBar>
-      <Drawer open={menuAberto} onClose={() => setMenuAberto(false)}>
         {menu}
-      </Drawer>
-      <Box component="main" sx={{ maxWidth: 1200, mx: "auto", px: { xs: 2, sm: 3 }, py: 3 }}>
-        <Outlet />
-      </Box>
-      <Box
-        component="footer"
-        sx={{
-          borderTop: 1,
-          borderColor: "divider",
-          px: 2,
-          py: 1.5,
-          display: "flex",
-          justifyContent: "center",
-          gap: 1,
-          bgcolor: "white",
-        }}
-      >
-        <Typography variant="caption" color="text.secondary">
-          API: {saude?.status === "ok" ? "conectada" : "fora do ar"} · Banco:{" "}
-          {saude?.database === "connected" ? "conectado" : "indisponível"}
-        </Typography>
-      </Box>
-    </Box>
+      </PainelNavegacao>
+      <ConteudoApp>
+        <BarraMobile>
+          <BotaoMenuMobile aria-label="Abrir menu" onClick={() => setMenuAberto(true)} edge="start">
+            <MenuIcon />
+          </BotaoMenuMobile>
+          <Typography variant="h6" sx={{ fontFamily: "brand", fontWeight: 600 }}>
+            EducaAção Solidária
+          </Typography>
+        </BarraMobile>
+        <AreaConteudo component="main">
+          <Outlet />
+        </AreaConteudo>
+      </ConteudoApp>
+    </EstruturaApp>
   );
 }

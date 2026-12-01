@@ -1,20 +1,32 @@
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Layout from "./componentes/Layout";
-import Doadores from "./paginas/Doadores";
-import NovaDoacao from "./paginas/NovaDoacao";
-import Doacoes from "./paginas/Doacoes";
-import Categorias from "./paginas/Categorias";
-import Itens from "./paginas/Itens";
-import Login from "./paginas/Login";
-import { logout, obterExpiracaoToken, obterToken, verificarAutenticacao } from "./servicos/api";
+import Doadores from "./paginas/doadores/Doadores";
+import NovaDoacao from "./paginas/nova-doacao/NovaDoacao";
+import Doacoes from "./paginas/doacoes/Doacoes";
+import Categorias from "./paginas/categorias/Categorias";
+import Itens from "./paginas/itens/Itens";
+import Login from "./paginas/login/Login";
+import Dashboard from "./paginas/dashboard/Dashboard";
+import Usuarios from "./paginas/usuarios/Usuarios";
+import {
+  logout,
+  obterExpiracaoToken,
+  obterToken,
+  obterUsuario,
+  verificarAutenticacao,
+} from "./servicos/api";
 
 function RotaPrivada({ children }) {
   return verificarAutenticacao() ? children : <Navigate to="/login" replace />;
 }
 
 function RotaPublica({ children }) {
-  return verificarAutenticacao() ? <Navigate to="/doadores" replace /> : children;
+  return verificarAutenticacao() ? <Navigate to="/dashboard" replace /> : children;
+}
+
+function RotaCoordenador({ children }) {
+  return obterUsuario()?.perfil === "coordenador" ? children : <Navigate to="/doadores" replace />;
 }
 
 export default function App() {
@@ -94,14 +106,23 @@ export default function App() {
           </RotaPrivada>
         }
       >
-        <Route index element={<Navigate to="/doadores" replace />} />
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/doadores" element={<Doadores />} />
         <Route path="/doacoes/nova" element={<NovaDoacao />} />
         <Route path="/doacoes/:id/editar" element={<NovaDoacao />} />
         <Route path="/doacoes" element={<Doacoes />} />
         <Route path="/categorias" element={<Categorias />} />
         <Route path="/itens" element={<Itens />} />
-        <Route path="*" element={<Navigate to="/doadores" replace />} />
+        <Route
+          path="/usuarios"
+          element={
+            <RotaCoordenador>
+              <Usuarios />
+            </RotaCoordenador>
+          }
+        />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
     </Routes>
   );

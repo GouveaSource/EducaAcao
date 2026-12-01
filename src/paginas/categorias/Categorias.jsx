@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  Paper,
   Stack,
   TextField,
   Typography,
@@ -17,10 +16,18 @@ import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import BlockIcon from "@mui/icons-material/Block";
 import ReplayIcon from "@mui/icons-material/Replay";
-import { api } from "../servicos/api";
-import Confirmacao from "../componentes/Confirmacao";
-import { Carregando, Mensagem } from "../componentes/Feedback";
-import BaseTable from "../componentes/BaseTable";
+import { api } from "../../servicos/api";
+import Confirmacao from "../../componentes/Confirmacao";
+import { Carregando, Mensagem } from "../../componentes/Feedback";
+import BaseTable from "../../componentes/BaseTable";
+import {
+  CabecalhoPagina,
+  CartaoVazio,
+  DescricaoPagina,
+  PaginaConteudo,
+  TituloPagina,
+} from "../../componentes/EstilosPagina";
+import { FormularioCategoria } from "./estilos";
 
 export default function Categorias() {
   const [categorias, setCategorias] = useState([]);
@@ -34,6 +41,7 @@ export default function Categorias() {
   const [erroNome, setErroNome] = useState("");
   const [erroDialogo, setErroDialogo] = useState("");
   const [categoriaInativar, setCategoriaInativar] = useState(null);
+  const [confirmarEdicao, setConfirmarEdicao] = useState(false);
 
   async function carregar() {
     setCarregando(true);
@@ -67,7 +75,7 @@ export default function Categorias() {
     setAberto(true);
   }
 
-  async function salvar(event) {
+  function salvar(event) {
     event.preventDefault();
     const nomeLimpo = nome.trim();
     if (!nomeLimpo) {
@@ -79,10 +87,19 @@ export default function Categorias() {
       return;
     }
 
+    if (categoriaEditada) {
+      setConfirmarEdicao(true);
+      return;
+    }
+    return persistir();
+  }
+
+  async function persistir() {
     setOperando(true);
     setErro("");
     setSucesso("");
     setErroDialogo("");
+    const nomeLimpo = nome.trim();
     try {
       if (categoriaEditada) {
         await api.atualizarCategoria(categoriaEditada.id_categoria, { nome: nomeLimpo });
@@ -92,10 +109,12 @@ export default function Categorias() {
         setSucesso("Categoria cadastrada com sucesso.");
       }
       setAberto(false);
+      setConfirmarEdicao(false);
       await carregar();
     } catch (error) {
       setErro(error.message);
       setErroDialogo(error.message);
+      setConfirmarEdicao(false);
     } finally {
       setOperando(false);
     }
@@ -189,31 +208,24 @@ export default function Categorias() {
   ];
 
   return (
-    <Box>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" } }}
-        spacing={2}
-        mb={3}
-      >
+    <PaginaConteudo>
+      <CabecalhoPagina direction={{ xs: "column", sm: "row" }} spacing={2}>
         <Box>
-          <Typography variant="h4" fontWeight={700}>
-            Categorias
-          </Typography>
-          <Typography color="text.secondary">Organize os itens por categoria.</Typography>
+          <TituloPagina>Categorias</TituloPagina>
+          <DescricaoPagina>Organize os itens por categoria.</DescricaoPagina>
         </Box>
         <Button variant="contained" startIcon={<AddIcon />} onClick={abrirCadastro}>
           Nova categoria
         </Button>
-      </Stack>
+      </CabecalhoPagina>
       <Mensagem tipo="success" texto={sucesso} />
       <Mensagem tipo="error" texto={erro} />
       {carregando ? (
         <Carregando texto="Carregando categorias..." />
       ) : categorias.length === 0 ? (
-        <Paper variant="outlined" sx={{ p: 4, textAlign: "center" }}>
+        <CartaoVazio>
           <Typography color="text.secondary">Nenhuma categoria cadastrada.</Typography>
-        </Paper>
+        </CartaoVazio>
       ) : (
         <BaseTable
           rows={categorias}
@@ -228,7 +240,7 @@ export default function Categorias() {
         fullWidth
         maxWidth="xs"
       >
-        <Box component="form" onSubmit={salvar}>
+        <FormularioCategoria component="form" onSubmit={salvar}>
           <DialogTitle>{categoriaEditada ? "Editar categoria" : "Nova categoria"}</DialogTitle>
           <DialogContent>
             <Mensagem tipo="error" texto={erroDialogo} />
@@ -255,8 +267,19 @@ export default function Categorias() {
               {operando ? "Salvando..." : "Salvar"}
             </Button>
           </DialogActions>
-        </Box>
+        </FormularioCategoria>
       </Dialog>
+      <Confirmacao
+        aberto={confirmarEdicao}
+        titulo="Confirmar alteração"
+        texto="Deseja realmente salvar as alterações desta categoria?"
+        confirmar={persistir}
+        cancelar={() => setConfirmarEdicao(false)}
+        operando={operando}
+        confirmarTexto="Salvar alterações"
+        operandoTexto="Salvando..."
+        confirmarCor="primary"
+      />
       <Confirmacao
         aberto={Boolean(categoriaInativar)}
         titulo="Inativar categoria"
@@ -267,6 +290,6 @@ export default function Categorias() {
         confirmarTexto="Inativar"
         operandoTexto="Inativando..."
       />
-    </Box>
+    </PaginaConteudo>
   );
 }

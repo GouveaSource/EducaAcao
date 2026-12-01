@@ -4,7 +4,6 @@ import { HashRouter } from "react-router-dom";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import App from "./App";
 import tema from "./tema/tema";
-import "./style.css";
 
 ReactDOM.createRoot(document.querySelector("#app")).render(
   <React.StrictMode>

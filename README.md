@@ -156,6 +156,9 @@ O endpoint `/api/health` e o login são públicos. As rotas de doadores, itens,
 categorias e doações exigem autenticação. A sessão é armazenada no localStorage nas
 chaves `educacao_token` e `educacao_usuario` e é removida no logout.
 
+A listagem `GET /api/usuarios` também exige autenticação e é restrita ao perfil
+coordenador. Ela retorna somente nome, e-mail, perfil e status dos usuários.
+
 ## Funcionalidades
 
 O sistema possui as seguintes funcionalidades:
@@ -163,9 +166,11 @@ O sistema possui as seguintes funcionalidades:
 - Cadastro, consulta, edição e inativação de doadores.
 - Cadastro, consulta, edição e gerenciamento de categorias.
 - Cadastro, consulta, edição e gerenciamento de itens.
+- Consulta dos usuários cadastrados para coordenadores.
 - Associação de itens às respectivas categorias.
 - Registro de doações vinculadas aos doadores.
 - Associação de vários itens e suas quantidades a uma mesma doação.
+- Dashboard com totais de doações e distribuição mensal por categoria.
 - Preservação do histórico de registros por meio de inativação, quando aplicável.
 
 ## Estrutura do projeto
@@ -182,13 +187,31 @@ EducaAcao/
 │   ├── index.js
 │   └── validation.js
 ├── src/
-│   ├── components/
-│   ├── pages/
-│   └── ...
+│   ├── componentes/
+│   │   ├── BaseTable.jsx
+│   │   ├── EstilosPagina.jsx
+│   │   └── Layout.jsx
+│   ├── paginas/
+│   │   ├── login/
+│   │   ├── dashboard/
+│   │   ├── doadores/
+│   │   ├── categorias/
+│   │   ├── itens/
+│   │   ├── doacoes/
+│   │   └── nova-doacao/
+│   ├── tema/
+│   │   └── tema.js
+│   ├── servicos/
+│   └── utils/
 ├── .env.example
 ├── package.json
 └── README.md
 ```
+
+Os estilos das telas são escritos em CSS-in-JS com Emotion/MUI e ficam em um
+arquivo `estilos.js` dentro da pasta de cada página. Componentes e padrões
+compartilhados ficam em `componentes/EstilosPagina.jsx` e os tokens globais de
+cores, tipografia e componentes ficam em `tema/tema.js`.
 
 ## Observações
 

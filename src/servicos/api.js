@@ -105,6 +105,7 @@ export const api = {
   obterExpiracaoToken,
   verificarAutenticacao,
   verificarSaude: () => requisitar("/api/health"),
+  listarUsuarios: () => requisitar("/api/usuarios"),
   listarDoadores: () => requisitar("/api/doadores"),
   criarDoador: (doador) => requisitar("/api/doadores", json("POST", doador)),
   atualizarDoador: (id, doador) => requisitar(`/api/doadores/${id}`, json("PUT", doador)),

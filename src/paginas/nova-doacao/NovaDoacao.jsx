@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
-import {
-  Box,
-  Button,
-  IconButton,
-  MenuItem,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, Button, IconButton, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useNavigate, useParams } from "react-router-dom";
-import { api } from "../servicos/api";
-import { dataLocalAtual } from "../utils/formatadores";
-import { Carregando, Mensagem } from "../componentes/Feedback";
+import { api } from "../../servicos/api";
+import { dataLocalAtual } from "../../utils/formatadores";
+import Confirmacao from "../../componentes/Confirmacao";
+import { Carregando, Mensagem } from "../../componentes/Feedback";
+import {
+  CartaoFormulario,
+  DescricaoPagina,
+  PaginaConteudo,
+  TituloPagina,
+} from "../../componentes/EstilosPagina";
+import { LinhaItem } from "./estilos";
 
 export default function NovaDoacao() {
   const { id } = useParams();
@@ -26,6 +26,7 @@ export default function NovaDoacao() {
   const [operando, setOperando] = useState(false);
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
+  const [confirmarEdicao, setConfirmarEdicao] = useState(false);
   const [idDoador, setIdDoador] = useState("");
   const [data, setData] = useState(dataLocalAtual);
   const [descricao, setDescricao] = useState("");
@@ -125,6 +126,11 @@ export default function NovaDoacao() {
       return;
     }
 
+    if (editando) {
+      setConfirmarEdicao(true);
+      return;
+    }
+
     setOperando(true);
     try {
       const dados = {
@@ -136,11 +142,6 @@ export default function NovaDoacao() {
           quantidade: Number(linha.quantidade),
         })),
       };
-      if (editando) {
-        await api.atualizarDoacao(id, dados);
-        navegar("/doacoes");
-        return;
-      }
       await api.criarDoacao(dados);
       setSucesso("Doação registrada com sucesso.");
       setIdDoador("");
@@ -154,18 +155,54 @@ export default function NovaDoacao() {
     }
   }
 
+  async function confirmarAlteracao() {
+    setOperando(true);
+    setErro("");
+    try {
+      await api.atualizarDoacao(id, {
+        id_doador: Number(idDoador),
+        data_doacao: data,
+        descricao: descricao.trim(),
+        itens: linhas.map((linha) => ({
+          id_item: Number(linha.id_item),
+          quantidade: Number(linha.quantidade),
+        })),
+      });
+      navegar("/doacoes");
+    } catch (error) {
+      setErro(error.message);
+      setConfirmarEdicao(false);
+    } finally {
+      setOperando(false);
+    }
+  }
+
   if (carregando) return <Carregando texto="Carregando formulário..." />;
 
   return (
-    <Box>
-      <Typography variant="h4" fontWeight={700} mb={1}>
-        {editando ? "Editar doação" : "Registrar doação"}
-      </Typography>
-      <Typography color="text.secondary" mb={3}>
+    <PaginaConteudo>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={2}
+        alignItems={{ sm: "center" }}
+        sx={{ mb: 1 }}
+      >
+        {editando && (
+          <Button
+            startIcon={<ArrowBackIcon />}
+            onClick={() => navegar("/doacoes")}
+            disabled={operando}
+          >
+            Voltar
+          </Button>
+        )}
+        <TituloPagina>{editando ? "Editar doação" : "Registrar doação"}</TituloPagina>
+      </Stack>
+      <DescricaoPagina sx={{ mb: 6 }}>
         {editando
           ? "Atualize o doador, a data, a descrição e os itens recebidos."
           : "Informe o doador e os itens recebidos."}
-      </Typography>
+      </DescricaoPagina>
       <Mensagem tipo="success" texto={sucesso} />
       <Mensagem tipo="error" texto={erro} />
       <Mensagem
@@ -179,7 +216,7 @@ export default function NovaDoacao() {
       {doadores.length === 0 ? (
         <Box />
       ) : (
-        <Paper component="form" onSubmit={enviar} variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
+        <CartaoFormulario component="form" onSubmit={enviar}>
           <Stack spacing={2.5}>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField
@@ -216,7 +253,7 @@ export default function NovaDoacao() {
             />
             <Typography variant="h6">Itens da doação</Typography>
             {linhas.map((linha, indice) => (
-              <Stack
+              <LinhaItem
                 key={indice}
                 direction={{ xs: "column", sm: "row" }}
                 spacing={1.5}
@@ -255,7 +292,7 @@ export default function NovaDoacao() {
                 >
                   <DeleteIcon />
                 </IconButton>
-              </Stack>
+              </LinhaItem>
             ))}
             <Box>
               <Button
@@ -283,8 +320,19 @@ export default function NovaDoacao() {
               </Button>
             </Stack>
           </Stack>
-        </Paper>
+        </CartaoFormulario>
       )}
-    </Box>
+      <Confirmacao
+        aberto={confirmarEdicao}
+        titulo="Confirmar alteração"
+        texto="Deseja realmente salvar as alterações desta doação?"
+        confirmar={confirmarAlteracao}
+        cancelar={() => setConfirmarEdicao(false)}
+        operando={operando}
+        confirmarTexto="Salvar alterações"
+        operandoTexto="Salvando..."
+        confirmarCor="primary"
+      />
+    </PaginaConteudo>
   );
 }
