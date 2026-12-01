@@ -19,7 +19,7 @@ import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import CategoryIcon from "@mui/icons-material/Category";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { api } from "../servicos/api";
 
@@ -37,6 +37,8 @@ export default function Layout() {
   const [menuAberto, setMenuAberto] = useState(false);
   const [saude, setSaude] = useState(null);
   const localizacao = useLocation();
+  const navigate = useNavigate();
+  const usuario = api.obterUsuario();
 
   useEffect(() => {
     setMenuAberto(false);
@@ -47,6 +49,11 @@ export default function Layout() {
       .then((dados) => setSaude(dados))
       .catch(() => setSaude({ status: "unavailable", database: "disconnected" }));
   }, []);
+
+  function sair() {
+    api.logout();
+    navigate("/login", { replace: true });
+  }
 
   const menu = (
     <List sx={{ px: 1, pt: 1 }}>
@@ -110,6 +117,14 @@ export default function Layout() {
                 {item.texto}
               </Button>
             ))}
+          {usuario && (
+            <Typography variant="body2" sx={{ ml: 1, mr: 1 }} noWrap>
+              {usuario.nome}
+            </Typography>
+          )}
+          <Button color="inherit" onClick={sair}>
+            Sair
+          </Button>
         </Toolbar>
       </AppBar>
       <Drawer open={menuAberto} onClose={() => setMenuAberto(false)}>

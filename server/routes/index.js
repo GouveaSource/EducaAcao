@@ -4,10 +4,15 @@ import doacoesRoutes from "./doacoes.js";
 import healthRoutes from "./health.js";
 import itensRoutes from "./itens.js";
 import categoriasRoutes from "./categorias.js";
+import authRoutes, { autenticar } from "../auth.js";
 
 const router = Router();
 
 router.use("/health", healthRoutes);
+router.use("/auth", authRoutes);
+
+router.use(autenticar);
+
 router.use("/doadores", doadoresRoutes);
 router.use("/itens", itensRoutes);
 router.use("/categorias", categoriasRoutes);

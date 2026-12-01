@@ -2,6 +2,11 @@ import "dotenv/config";
 import express from "express";
 import routes from "./routes/index.js";
 
+if (!process.env.JWT_SECRET?.trim()) {
+  console.error("Erro de configuração: JWT_SECRET não está definido no arquivo .env.");
+  process.exit(1);
+}
+
 const app = express();
 app.use(express.json({ limit: "1mb" }));
 app.use("/api", routes);

@@ -1,0 +1,60 @@
+@baseUrl = http://localhost:3000
+
+### Health público
+GET {{baseUrl}}/api/health
+
+### Login sem senha
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "coordenadora@teste.local"
+}
+
+### Login com e-mail inexistente
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "inexistente@teste.local",
+  "senha": "SenhaTeste123!"
+}
+
+### Login com senha incorreta
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "coordenadora@teste.local",
+  "senha": "senha-incorreta"
+}
+
+### Login da coordenadora
+# @name loginCoordenadora
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "coordenadora@teste.local",
+  "senha": "SenhaTeste123!"
+}
+
+### Login do voluntário
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "voluntario@teste.local",
+  "senha": "SenhaVoluntario123!"
+}
+
+### Doadores sem token
+GET {{baseUrl}}/api/doadores
+
+### Doadores com token
+GET {{baseUrl}}/api/doadores
+Authorization: Bearer {{loginCoordenadora.response.body.token}}
+
+### Token adulterado
+GET {{baseUrl}}/api/doadores
+Authorization: Bearer token-adulterado

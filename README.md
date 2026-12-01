@@ -7,7 +7,7 @@ Projeto desenvolvido como parte do **Projeto Integrador Extensionista (PIE II)**
 ## Tecnologias utilizadas
 
 - **Frontend:** React, Vite+ e Material UI.
-- **Backend:** Node.js e Express.
+- **Backend:** Node.js, Express, JWT e bcryptjs.
 - **Banco de dados:** MySQL / MariaDB.
 - **Conexão com o banco:** mysql2.
 - **Variáveis de ambiente:** dotenv.
@@ -57,9 +57,21 @@ DB_PORT=3306
 DB_USER=educacao
 DB_PASSWORD=sua_senha
 DB_NAME=educacao_solidaria
+JWT_SECRET=troque_por_um_segredo_aleatorio_longo
+JWT_EXPIRES_IN=8h
 ```
 
 Ajuste os valores conforme a configuração do seu ambiente.
+
+`JWT_SECRET` é obrigatório e deve conter um segredo aleatório e longo. Para gerar um
+valor seguro no Linux ou macOS:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+`JWT_EXPIRES_IN` define a validade do token e aceita formatos aceitos pelo
+`jsonwebtoken`, como `8h`. Quando omitido, a API usa `8h`.
 
 **Importante:** o arquivo `.env` contém informações de conexão e não deve ser compartilhado ou enviado ao repositório.
 
@@ -113,6 +125,37 @@ O frontend ficará disponível em:
 
 `http://localhost:5173`
 
+## Autenticação
+
+Acesse `http://localhost:5173/#/login` e informe um dos usuários fictícios configurados
+no seed:
+
+- Coordenadora: `coordenadora@teste.local` / `SenhaTeste123!`
+- Voluntário: `voluntario@teste.local` / `SenhaVoluntario123!`
+
+O login é realizado pelo endpoint público:
+
+```text
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "coordenadora@teste.local",
+  "senha": "SenhaTeste123!"
+}
+```
+
+A resposta contém o JWT e os dados básicos do usuário. Nas requisições protegidas,
+envie o token no cabeçalho:
+
+```text
+Authorization: Bearer <JWT>
+```
+
+O endpoint `/api/health` e o login são públicos. As rotas de doadores, itens,
+categorias e doações exigem autenticação. A sessão é armazenada no localStorage nas
+chaves `educacao_token` e `educacao_usuario` e é removida no logout.
+
 ## Funcionalidades
 
 O sistema possui as seguintes funcionalidades:
@@ -152,4 +195,4 @@ EducaAcao/
 - Os dados disponibilizados no arquivo `seed.sql` são fictícios e utilizados para demonstração e testes.
 - O banco de dados precisa estar em execução para que a API funcione corretamente.
 - A API e o frontend são executados separadamente.
-- A autenticação de usuários ainda não foi implementada no sistema.
+- A API não inicia se `JWT_SECRET` não estiver configurado no `.env`.
