@@ -1,179 +1,117 @@
 # EducaAcao
 
-Sistema de gerenciamento de doações desenvolvido para uma organização social, com o objetivo de facilitar o cadastro de doadores, categorias, itens e o controle das doações recebidas.
+## 1. Sobre o projeto
 
-Projeto desenvolvido como parte do **Projeto Integrador Extensionista (PIE II)** do curso de Análise e Desenvolvimento de Sistemas.
+O EducaAção Solidária é um sistema para gerenciar doadores, itens, categorias e doações de uma organização social. O projeto foi desenvolvido como parte do **Projeto Integrador Extensionista (PIE II)** do curso de Análise e Desenvolvimento de Sistemas.
 
-## Tecnologias utilizadas
+## 2. Tecnologias utilizadas
 
-- **Frontend:** React, Vite+ e Material UI.
-- **Backend:** Node.js, Express, JWT e bcryptjs.
-- **Banco de dados:** MySQL / MariaDB.
-- **Conexão com o banco:** mysql2.
-- **Variáveis de ambiente:** dotenv.
+- **Interface:** React, Vite+ e Material UI.
+- **API:** Node.js e Express.
+- **Autenticação e senhas:** JSON Web Token (JWT) e bcryptjs.
+- **Banco de dados:** MySQL ou MariaDB, acessado por mysql2.
+- **Configuração:** dotenv.
 
-## Requisitos
-
-Antes de iniciar, é necessário ter instalado:
+## 3. Requisitos
 
 - Git.
-- Node.js.
-- Vite+.
-- MySQL ou MariaDB.
+- Node.js e npm (o projeto declara npm 12.2.1 em `package.json`).
+- Vite+ CLI (`vp`).
+- MySQL ou MariaDB em execução.
 
-## Instalação
+## 4. Instalação e configuração
 
-Clone o repositório:
+Clone o repositório, entre na pasta do projeto e instale as dependências:
 
 ```bash
 git clone https://github.com/GouveaSource/EducaAcao.git
-```
-
-Acesse a pasta do projeto:
-
-```bash
 cd EducaAcao
-```
-
-Instale as dependências:
-
-```bash
 vp install
 ```
 
-Crie o arquivo de configuração a partir do exemplo:
+Crie o arquivo local de configuração:
 
 ```bash
 cp .env.example .env
 ```
 
-Configure as informações de conexão com o banco de dados no arquivo `.env`:
+Revise no `.env` os dados de conexão com o banco e a porta da API. O exemplo do repositório contém:
 
 ```env
 PORT=3000
-
 DB_HOST=localhost
 DB_PORT=3306
-DB_USER=educacao
-DB_PASSWORD=sua_senha
+DB_USER=root
+DB_PASSWORD=alterar_senha
 DB_NAME=educacao_solidaria
 JWT_SECRET=troque_por_um_segredo_aleatorio_longo
 JWT_EXPIRES_IN=8h
 ```
 
-Ajuste os valores conforme a configuração do seu ambiente.
-
-`JWT_SECRET` é obrigatório e deve conter um segredo aleatório e longo. Para gerar um
-valor seguro no Linux ou macOS:
+Substitua `DB_PASSWORD` pela senha correspondente à conta configurada e defina `JWT_SECRET` com um valor aleatório longo. Para gerar um segredo seguro no Linux ou macOS:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-`JWT_EXPIRES_IN` define a validade do token e aceita formatos aceitos pelo
-`jsonwebtoken`, como `8h`. Quando omitido, a API usa `8h`.
+`JWT_SECRET` é obrigatório para iniciar a API. `JWT_EXPIRES_IN` define a validade dos tokens, aceita formatos do `jsonwebtoken` como `8h` e, se omitido, usa `8h`. Não compartilhe nem envie o arquivo `.env` ao repositório.
 
-**Importante:** o arquivo `.env` contém informações de conexão e não deve ser compartilhado ou enviado ao repositório.
+## 5. Banco de dados
 
-## Banco de dados
-
-O projeto utiliza o banco de dados `educacao_solidaria`.
-
-Para criar a estrutura do banco, execute:
+O banco utilizado é `educacao_solidaria`. Com o serviço MySQL/MariaDB em execução, crie a estrutura e carregue os dados fictícios:
 
 ```bash
 mysql -u root -p < database/schema.sql
-```
-
-Para inserir os dados fictícios utilizados como exemplo:
-
-```bash
 mysql -u root -p < database/seed.sql
 ```
 
-O banco deve estar em execução e o usuário configurado precisa ter as permissões necessárias.
+Esses comandos SQL são executados com uma conta do MySQL/MariaDB que tenha permissão para criar e manipular o banco. O exemplo usa `root`. Separadamente, a API conecta usando `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` e `DB_NAME` definidos no `.env`; a conta da API precisa ter acesso ao banco. O projeto não cria nem concede permissões a uma conta alternativa.
 
-**Atenção:** o arquivo `schema.sql` recria o banco de dados e contém um comando de exclusão da base existente. Sua execução apaga os dados anteriores. Utilize-o somente na instalação inicial ou em um ambiente de testes.
+**Atenção:** `database/schema.sql` apaga e recria o banco `educacao_solidaria`. Sua execução remove os dados existentes; use-o somente na instalação inicial ou em um ambiente de testes.
 
-## Executando o projeto
+Os registros de `database/seed.sql`, incluindo usuários e senhas de demonstração, são fictícios e destinados a testes.
 
-O frontend e o backend devem ser executados em terminais separados.
+## 6. Execução do projeto
 
-**1. Iniciar a API:**
+Inicie a API e o frontend em terminais separados, na pasta do projeto.
+
+Terminal 1 — API:
 
 ```bash
 vp run api
 ```
 
-A API ficará disponível em:
-
-`http://localhost:3000`
-
-Para verificar a conexão com o banco de dados, acesse:
-
-`http://localhost:3000/api/health`
-
-**2. Iniciar o frontend:**
-
-Em outro terminal, execute:
+Terminal 2 — frontend:
 
 ```bash
 vp dev
 ```
 
-O frontend ficará disponível em:
+## 7. Acesso ao sistema
 
-`http://localhost:5173`
+- **Interface:** http://localhost:5173
+- **Login:** http://localhost:5173/#/login
+- **API:** http://localhost:3000
+- **Verificação da API e conexão com o banco:** http://localhost:3000/api/health
 
-## Autenticação
+Credenciais fictícias de demonstração:
 
-Acesse `http://localhost:5173/#/login` e informe um dos usuários fictícios configurados
-no seed:
+- **Coordenadora:** `coordenadora@teste.local` / `SenhaTeste123!`
+- **Voluntário:** `voluntario@teste.local` / `SenhaVoluntario123!`
 
-- Coordenadora: `coordenadora@teste.local` / `SenhaTeste123!`
-- Voluntário: `voluntario@teste.local` / `SenhaVoluntario123!`
-
-O login é realizado pelo endpoint público:
-
-```text
-POST /api/auth/login
-Content-Type: application/json
-
-{
-  "email": "coordenadora@teste.local",
-  "senha": "SenhaTeste123!"
-}
-```
-
-A resposta contém o JWT e os dados básicos do usuário. Nas requisições protegidas,
-envie o token no cabeçalho:
-
-```text
-Authorization: Bearer <JWT>
-```
-
-O endpoint `/api/health` e o login são públicos. As rotas de doadores, itens,
-categorias e doações exigem autenticação. A sessão é armazenada no localStorage nas
-chaves `educacao_token` e `educacao_usuario` e é removida no logout.
-
-A listagem `GET /api/usuarios` também exige autenticação e é restrita ao perfil
-coordenador. Ela retorna somente nome, e-mail, perfil e status dos usuários.
-
-## Funcionalidades
-
-O sistema possui as seguintes funcionalidades:
+## 8. Funcionalidades
 
 - Cadastro, consulta, edição e inativação de doadores.
 - Cadastro, consulta, edição e gerenciamento de categorias.
-- Cadastro, consulta, edição e gerenciamento de itens.
-- Consulta dos usuários cadastrados para coordenadores.
-- Associação de itens às respectivas categorias.
-- Registro de doações vinculadas aos doadores.
-- Associação de vários itens e suas quantidades a uma mesma doação.
-- Dashboard com totais de doações e distribuição mensal por categoria.
-- Preservação do histórico de registros por meio de inativação, quando aplicável.
+- Cadastro, consulta, edição e gerenciamento de itens, incluindo associação às categorias.
+- Registro de doações com vários itens e suas quantidades.
+- Consulta e edição de doações.
+- Dashboard com indicadores.
+- Autenticação JWT e proteção de senhas com bcrypt.
+- Controle de acesso por perfil de coordenador e voluntário.
+- Consulta de usuários disponível apenas para coordenadores.
 
-## Estrutura do projeto
+## 9. Estrutura do projeto
 
 ```text
 EducaAcao/
@@ -183,39 +121,17 @@ EducaAcao/
 │   └── seed.sql
 ├── server/
 │   ├── routes/
+│   ├── auth.js
 │   ├── db.js
-│   ├── index.js
-│   └── validation.js
+│   └── index.js
 ├── src/
 │   ├── componentes/
-│   │   ├── BaseTable.jsx
-│   │   ├── EstilosPagina.jsx
-│   │   └── Layout.jsx
 │   ├── paginas/
-│   │   ├── login/
-│   │   ├── dashboard/
-│   │   ├── doadores/
-│   │   ├── categorias/
-│   │   ├── itens/
-│   │   ├── doacoes/
-│   │   └── nova-doacao/
-│   ├── tema/
-│   │   └── tema.js
 │   ├── servicos/
-│   └── utils/
+│   ├── App.jsx
+│   └── main.jsx
+├── public/
 ├── .env.example
 ├── package.json
-└── README.md
+└── vite.config.ts
 ```
-
-Os estilos das telas são escritos em CSS-in-JS com Emotion/MUI e ficam em um
-arquivo `estilos.js` dentro da pasta de cada página. Componentes e padrões
-compartilhados ficam em `componentes/EstilosPagina.jsx` e os tokens globais de
-cores, tipografia e componentes ficam em `tema/tema.js`.
-
-## Observações
-
-- Os dados disponibilizados no arquivo `seed.sql` são fictícios e utilizados para demonstração e testes.
-- O banco de dados precisa estar em execução para que a API funcione corretamente.
-- A API e o frontend são executados separadamente.
-- A API não inicia se `JWT_SECRET` não estiver configurado no `.env`.
